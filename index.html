@@ -82,7 +82,7 @@ body {
 }
 .row {
   display: grid;
-  grid-template-columns: 2.6em 7.6em 4.2em 1fr;
+  grid-template-columns: 2.6em 7.6em 1fr 4.2em;
   align-items: center; gap: .6em;
   font-size: 30px; line-height: 1.5;
   color: var(--led-white);
@@ -105,7 +105,8 @@ body {
 .row .wide { grid-column: 2 / -1; color: var(--led-amber); }
 .order { font-size: .62em; color: var(--led-amber); }
 .type { text-align: center; }
-.time { color: var(--led-amber); }
+.time { color: var(--led-amber); text-align: right; }
+.time.pass { color: var(--led-white); }
 .dest { overflow: hidden; }
 .cars { color: var(--led-amber); text-align: right; font-size: .8em; }
 .note {
@@ -232,6 +233,7 @@ button { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-us
 .tp-t small { font-size: 11px; color: #9a9a9a; margin-left: 2px; }
 .tp-pf { font-size: 11px; color: #9a9a9a; font-weight: 400; margin-left: 6px; }
 .tp-gap { color: #777; font-size: 12px; font-weight: 400; }
+.tp-wait { grid-column: 1 / -1; margin-top: 1px; font-size: 11px; font-weight: 400; color: #7fc8ff; line-height: 1.4; }
 .tp-note { margin-top: 9px; font-size: 11px; color: #8d8d8d; line-height: 1.55; }
 </style>
 </head>
@@ -680,6 +682,91 @@ const DAISHI_HOL = `
 2105LKJ 2120LKJ 2134LKJ 2148LKJ
 2201LKJ 2214LKJ 2228LKJ 2241LKJ 2255LKJ
 2308LKJ 2330LKJ 2348LKJ`;
+// ---- 鮫洲（2026年11月21日改正）。ボタンは出さず、待ち合わせ（追い抜き）の判定にだけ使う ----
+const SAMEZU_UP_WD = `
+0506LSN 0520LSN 0538LSN 0554LSN
+0608LSN 0616LSN 0633LSN 0640LSN 0650LSN 0659LSN
+0711LSN 0720LSN 0729LSN 0739LSN 0752LSN
+0801LSN 0812LSN 0824LSN 0835LSN 0845LSN 0857LSN
+0907LSN 0918LSN 0928LSN 0939LSN 0948LSN 0958LSN
+1006LSN 1020LSN 1029LSN 1040LSN 1051LSN
+1100LSN 1111LSN 1120LSN 1130LSN 1140LSN 1150LSN
+1200LSN 1210LSN 1220LSN 1230LSN 1240LSN 1250LSN
+1300LSN 1310LSN 1320LSN 1330LSN 1340LSN 1350LSN
+1400LSN 1410LSN 1420LSN 1430LSN 1440LSN 1450LSN
+1500LSN 1510LSN 1520LSN 1530LSN 1540LSN 1549LSN 1554LSN
+1604LSN 1610LSN 1619LSN 1629LSN 1635LSN 1646LSN 1652LSN
+1703LSN 1714LSN 1725LSN 1736LSN 1748LSN 1756LSN
+1808LSN 1816LSN 1828LSN 1836LSN 1842LSN 1851LSN
+1901LSN 1914LSN 1924LSN 1931LSN 1945LSN 1954LSN
+2005LSN 2012LSN 2017LSN 2029LSN 2038LSN 2049LSN
+2100LSN 2109LSN 2119LSN 2129LSN 2140LSN 2150LSN 2159LSN
+2210LSN 2221LSN 2234LSN 2247LSN
+2305LSN 2319LSN 2331LSN 2351LSN
+2412LSN`;
+const SAMEZU_UP_HOL = `
+0506LSN 0520LSN 0538LSN 0555LSN
+0608LSN 0621LSN 0632LSN 0643LSN 0653LSN
+0703LSN 0713LSN 0723LSN 0733LSN 0743LSN 0753LSN
+0803LSN 0813LSN 0823LSN 0833LSN 0843LSN 0853LSN
+0903LSN 0913LSN 0924LSN 0936LSN 0948LSN 0959LSN
+1010LSN 1020LSN 1030LSN 1040LSN 1050LSN
+1100LSN 1110LSN 1120LSN 1130LSN 1140LSN 1150LSN
+1200LSN 1210LSN 1220LSN 1230LSN 1240LSN 1250LSN
+1300LSN 1310LSN 1320LSN 1330LSN 1340LSN 1350LSN
+1400LSN 1410LSN 1420LSN 1430LSN 1440LSN 1450LSN
+1500LSN 1510LSN 1520LSN 1530LSN 1540LSN 1550LSN
+1600LSN 1610LSN 1620LSN 1630LSN 1640LSN 1650LSN
+1700LSN 1710LSN 1720LSN 1730LSN 1740LSN 1750LSN
+1800LSN 1810LSN 1820LSN 1830LSN 1840LSN 1850LSN
+1900LSN 1910LSN 1920LSN 1929LSN 1934LSN 1944LSN 1954LSN
+2004LSN 2014LSN 2024LSN 2034LSN 2044LSN 2054LSN
+2104LSN 2114LSN 2124LSN 2134LSN 2145LSN 2156LSN
+2206LSN 2217LSN 2228LSN 2237LSN 2251LSN
+2306LSN 2323LSN 2335LSN 2349LSN
+2412LSN`;
+const SAMEZU_DOWN_WD = `
+0508LKS 0524LZH 0540LKR
+0600LZH 0611LUR 0629LUR 0642LZH 0651LUR
+0700LZH 0709LUR 0720LZH 0730LKS 0740LBN 0751LKS
+0803LUR 0814LBN 0823LKS 0834LUR 0844LKS 0854LKS
+0905LBN 0915LUR 0927LUR 0938LUR 0950LUR
+1001LUR 1011LKS 1018LUR 1028LKS 1041LUR 1050LUR
+1104LUR 1115LUR 1124LUR 1135LUR 1144LUR 1155LUR
+1204LUR 1215LUR 1224LKS 1235LUR 1244LBN 1255LUR
+1304LKS 1315LUR 1324LKS 1335LUR 1344LKS 1355LUR
+1404LKS 1415LUR 1424LUR 1435LUR 1444LUR 1455LUR
+1504LUR 1515LBN 1524LUR 1534LUR 1543LUR 1554LUR
+1603LUR 1609LUR 1618LUR 1628LUR 1637LUR 1644LZH 1650LUR 1658LUR
+1709LUR 1720LUR 1731LUR 1740LUR 1750LUR
+1800LUR 1810LUR 1820LUR 1830LUR 1840LUR 1850LUR
+1901LUR 1910LUR 1921LUR 1931LUR 1942LUR 1951LUR
+2002LUR 2010LUR 2023LKS 2030LUR 2041LUR 2049LUR
+2102LUR 2110LZH 2119LUR 2129LKR 2142LUR 2149LZH
+2201LUR 2210LUR 2221LZH 2230LUR 2244LUR 2257LZH
+2309LBN 2325LBN 2341LKO 2353LKS
+2412LKW`;
+const SAMEZU_DOWN_HOL = `
+0508LKS 0524LUR 0541LUR
+0601LUR 0619LUR 0632LUR 0648LUR 0657LUR
+0707LUR 0719LUR 0730LUR 0741LUR 0751LBN
+0801LKS 0811LUR 0821LUR 0832LUR 0843LUR 0853LUR
+0903LUR 0913LUR 0923LUR 0932LUR 0939LUR 0949LKS 0959LUR
+1009LUR 1015LUR 1024LKS 1035LUR 1044LUR 1055LUR
+1104LUR 1115LUR 1124LUR 1135LUR 1144LUR 1155LUR
+1204LUR 1215LUR 1224LUR 1235LUR 1244LUR 1255LUR
+1304LUR 1315LUR 1324LUR 1335LUR 1344LUR 1355LUR
+1404LUR 1415LUR 1424LUR 1435LBN 1444LUR 1455LBN
+1504LUR 1515LBN 1524LUR 1535LUR 1544LUR 1555LUR
+1604LUR 1615LUR 1624LUR 1635LUR 1644LUR 1655LUR
+1704LUR 1715LUR 1724LUR 1735LUR 1744LUR 1755LUR
+1804LUR 1815LUR 1824LUR 1835LZH 1844LUR 1855LUR
+1903LUR 1910LUR 1919LUR 1929LUR 1939LUR 1950LUR 1959LUR
+2009LUR 2019LUR 2029LUR 2039LUR 2049LUR 2059LUR
+2109LUR 2119LUR 2129LKS 2139LUR 2152LZH
+2204LUR 2211LUR 2220LKS 2230LZH 2242LUR 2254LUR
+2304LKS 2315LBN 2329LBN 2342LKO 2356LKS
+2412LKW`;
 const KURIHAMA_LINE = ["新大津","北久里浜","京急久里浜","YRP野比","京急長沢","津久井浜","三浦海岸","三崎口"];
 function kawasakiUpStops(tr) {
   if (tr.t === "L") return tr.d === "HA" ? "各駅に停まります。京急蒲田から空港線に入ります。" : "各駅に停まります。";
@@ -1165,6 +1252,20 @@ const STATIONS = [
     hol: { src: "品川駅 浦賀方面・土休日（2026年11月21日改正）", trains: parse(SHINA_DOWN_HOL) },
     stops: shinaDownStops,
     flagNote: (f, en) => en ? (f === "a" ? `4 extra rear cars to Keikyu Kawasaki (detached at Kanagawa-shimmachi)` : `4 extra rear cars to Kanazawa-bunko (detached there)`) : (f === "a" ? `後4両は京急川崎まで（神奈川新町で分割）` : `後4両は金沢文庫まで（金沢文庫で分割）`)
+  },
+  {
+    id: "samezu-up", label: "鮫洲 上り", name: "鮫洲", sub: "KK06", hidden: true,
+    dirJa: "品川方面", dirEn: "For Shinagawa",
+    wd: { src: "鮫洲駅 泉岳寺方面・平日（2026年11月21日改正）", trains: parse(SAMEZU_UP_WD) },
+    hol: { src: "鮫洲駅 泉岳寺方面・土休日（2026年11月21日改正）", trains: parse(SAMEZU_UP_HOL) },
+    stops: () => "各駅に停まります。"
+  },
+  {
+    id: "samezu-down", label: "鮫洲 下り", name: "鮫洲", sub: "KK06", hidden: true,
+    dirJa: "横浜方面", dirEn: "For Yokohama",
+    wd: { src: "鮫洲駅 浦賀方面・平日（2026年11月21日改正）", trains: parse(SAMEZU_DOWN_WD) },
+    hol: { src: "鮫洲駅 浦賀方面・土休日（2026年11月21日改正）", trains: parse(SAMEZU_DOWN_HOL) },
+    stops: () => "各駅に停まります。"
   }
 ];
 
@@ -1186,6 +1287,34 @@ function autoDayType(now) {
   return (d.getDay() === 0 || d.getDay() === 6 || HOLIDAYS.has(key)) ? "hol" : "wd";
 }
 function currentDay() { return dayMode === "auto" ? autoDayType(new Date()) : dayMode; }
+// ---- 通過列車：その駅に止まらない列車を、前後の駅の時刻から推定して発車標に「通過」と出す ----
+const passCache = new Map();
+function passingFor(s, want) {
+  const ck = s.id + "|" + want;
+  if (passCache.has(ck)) return passCache.get(ck);
+  const saveDay = dayMode; let out = [];
+  dayMode = want;
+  try {
+    const round = x => Math.round(x);
+    if (/^(heiwa|aomono)-/.test(s.id)) {
+      out = passEntries(s.id).filter(e => e.t === "K" || e.t === "A" || e.t === "W")
+        .map(e => ({ min: round(e.min), t: e.t, d: e.d, via: e.via, fl: "", pf: "", pass: true }));
+    } else if (s.id === "hatcho-up" || s.id === "hatcho-down") {
+      const kw = STATIONS.find(x => x.id === (s.id === "hatcho-up" ? "kawasaki-up" : "kawasaki-down"));
+      const off = s.id === "hatcho-up" ? -2 : 1;   // 京急川崎の発車時刻から八丁畷の通過時刻を見積もる
+      out = dataFor(kw).d.trains.filter(x => x.t !== "L")
+        .map(x => ({ min: x.min + off, t: x.t, d: x.d, via: x.via, fl: "", pf: "", pass: true }));
+    }
+  } finally { dayMode = saveDay; }
+  passCache.set(ck, out);
+  return out;
+}
+function boardTrainsFor(s) {
+  const { d, want } = dataFor(s);
+  const pass = passingFor(s, want);
+  if (!pass.length) return d.trains;
+  return [...d.trains, ...pass].sort((a, b) => a.min - b.min || (a.pass ? 1 : 0) - (b.pass ? 1 : 0));
+}
 function dataFor(s) {
   const want = currentDay();
   if (s[want]) return { d: s[want], want, fallback: false };
@@ -1202,7 +1331,7 @@ function updateCaption() {
 
 // ===== パタパタ（反転フラップ）表示 =====
 const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const CELLS = ["order", "type", "time", "dest", "note"];
+const CELLS = ["order", "type", "dest", "time", "note"];
 const DEPART_SEC = 30; // 時刻表の分の何秒後に発車したとみなすか（0〜59）
 const boardRows = [];
 let lastCtx = null, lastTrains = null;
@@ -1271,6 +1400,7 @@ function flapPool(kind, en) {
   }
   if (kind === "dest") return Object.values(DEST).map(d => ({ t: d[L] }));
   if (kind === "order") return (en ? ["Next", "2nd", "3rd"] : ["先発", "次発", "次々発"]).map(t => ({ t }));
+  if (kind === "time" && Math.random() < 0.15) return [{ t: en ? "Pass" : "通過" }];
   if (kind === "time") {
     // 時刻のフラップは実在しうる時刻を送る（5時〜0時台）
     const out = [];
@@ -1343,7 +1473,7 @@ function updateBoard(specs, en, animate) {
     const { row, cells } = boardRows[i];
     row.classList.toggle("en", en);
     const vals = {
-      order: [sp.order, ""], type: [sp.type, sp.tcls], time: [sp.time, ""],
+      order: [sp.order, ""], type: [sp.type, sp.tcls], time: [sp.time, sp.pass ? "pass" : ""],
       dest: [sp.dest, sp.wide ? "wide" : ""], note: [sp.note, ""]
     };
     CELLS.forEach((c, j) => {
@@ -1365,6 +1495,7 @@ const LINE = [
   { key: "kawasaki", ja: "京急川崎", en: "Keikyu Kawasaki", pos: 20 },
   { key: "kamata",   ja: "京急蒲田", en: "Keikyu Kamata",   pos: 14 },
   { key: "heiwa",    ja: "平和島",   en: "Heiwajima",       pos: 10 },
+  { key: "samezu",   ja: "鮫洲",     en: "Samezu",          pos: 6 },
   { key: "aomono",   ja: "青物横丁", en: "Aomono-yokocho",  pos: 5 },
   { key: "shina",    ja: "品川",     en: "Shinagawa",       pos: 0 }
 ];
@@ -1417,9 +1548,115 @@ function pairTable(sidA, sidB) {
   pairCache.set(ck, map);
   return map;
 }
+// ---- 待ち合わせの推定：京急川崎・京急蒲田・平和島で、後から来る速い列車に先を譲る ----
+const WAIT_ST = ["kawasaki", "kamata", "heiwa", "samezu"];
+const RANK = { L: 0, E: 1, T: 2, X: 2, R: 2, C: 2, K: 3, A: 4, W: 4, M: 4 };
+const runCache = new Map();
+function minRun(sidA, sidB, t) {
+  const ck = sidA + ">" + sidB + "|" + t + "|" + currentDay();
+  if (runCache.has(ck)) return runCache.get(ck);
+  const offs = [];
+  for (const [a, b] of pairTable(sidA, sidB)) if (a.t === t) offs.push(b.min - a.min);
+  offs.sort((x, y) => x - y);
+  const v = offs.length >= 3 ? offs[Math.floor(offs.length * 0.1)] : null;
+  runCache.set(ck, v);
+  return v;
+}
+// その駅を出る列車と、止まらずに通過する列車（通過時刻は前後の停車駅から推定）。
+//  快特・エアポート快特：京急蒲田〜品川の間（平和島・鮫洲・青物横丁）を通過
+//  普通以外の列車：鮫洲を通過（平和島〜青物横丁の時刻から推定）
+const fastCache = new Map();
+function passEntries(sid) {
+  const up = sid.endsWith("-up"), dir = up ? "up" : "down";
+  const pos = posOf(sid), out = [];
+  const add = (from, toOf, frac, pick) => {
+    const fs = STATIONS.find(x => x.id === from);
+    for (const x of (fs ? dataFor(fs).d.trains : [])) {
+      if (!pick(x)) continue;
+      const to = toOf(x), hit = pairTable(from, to).get(x);
+      if (!hit) continue;
+      out.push({ t: x.t, d: x.d, via: x.via, min: x.min + (hit.min - x.min) * frac, pass: true, org: { sid: from, tr: x }, to: { sid: to, tr: hit } });
+    }
+  };
+  if (["heiwa", "samezu", "aomono"].some(k => sid.startsWith(k + "-"))) {
+    const isKA = x => x.t === "K" || x.t === "A" || x.t === "W";
+    if (up) add("kamata-up", () => "shina-up", (14 - pos) / 14, isKA);
+    else add("shina-down", x => x.d === "HA" ? "kamata-air" : "kamata-down", pos / 14, isKA);
+  }
+  if (sid.startsWith("samezu-")) {
+    const notL = x => x.t !== "L" && x.t !== "K" && x.t !== "A";
+    if (up) add("heiwa-up", () => "aomono-up", 0.8, notL);
+    else add("aomono-down", () => "heiwa-down", 0.2, notL);
+  }
+  return out;
+}
+function fasterAt(sid) {
+  const ck = sid + "|" + currentDay();
+  if (fastCache.has(ck)) return fastCache.get(ck);
+  const ds = STATIONS.find(x => x.id === sid);
+  const list = ds ? dataFor(ds).d.trains.map(x => ({ t: x.t, d: x.d, via: x.via, min: x.min, pass: false, self: x })) : [];
+  list.push(...passEntries(sid));
+  fastCache.set(ck, list);
+  return list;
+}
+const invCache = new Map();
+function invPair(sidA, sidB) {
+  const ck = sidA + ">" + sidB + "|" + currentDay();
+  if (invCache.has(ck)) return invCache.get(ck);
+  const m = new Map();
+  for (const [a, b] of pairTable(sidA, sidB)) m.set(b, a);
+  invCache.set(ck, m);
+  return m;
+}
+// 列車 f（sidB での姿）が、手前の駅 sidA を出た（通過した）時刻
+function timeAt(f, sidA, sidB) {
+  const atA = fasterAt(sidA);
+  if (f.self) {
+    const a = invPair(sidA, sidB).get(f.self);
+    if (a) return a.min;
+    const e = atA.find(e => e.pass && (e.to.tr === f.self || e.org.tr === f.self));
+    return e ? e.min : null;
+  }
+  if (f.org.sid === sidA) return f.org.tr.min;
+  const e = atA.find(e => e.pass && e.org.tr === f.org.tr);
+  if (e) return e.min;
+  const s2 = atA.find(e => !e.pass && pairTable(sidA, f.to.sid).get(e.self) === f.to.tr);
+  return s2 ? s2.min : null;
+}
+// 八丁畷〜京急川崎〜京急蒲田〜平和島〜鮫洲〜青物横丁の各区間には、ほかに追い抜ける駅がない。
+// だから「手前の駅では普通より後に出た（通過した）列車が、次の駅では普通より先に出る（通過する）」なら、その駅で待ち合わせたと確定できる。
+// 手前の駅での時刻が分からない列車だけは、所要時間からの推定にする。
+function findWaits(sidA, a, sidB, b) {
+  if (!WAIT_ST.some(k => sidB.startsWith(k + "-")) || sidB === "kamata-air") return [];
+  let arr;
+  return fasterAt(sidB).filter(f => {
+    if (!(RANK[f.t] > RANK[b.t] && f.min < b.min)) return false;
+    const fa = timeAt(f, sidA, sidB);
+    if (fa != null) return fa > a.min;
+    if (arr === undefined) { const run = minRun(sidA, sidB, a.t); arr = run == null ? null : a.min + run; }
+    return arr != null && b.min - arr >= 2 && f.min >= arr;
+  }).sort((x, y) => x.min - y.min);
+}
+// 表示中の駅そのものでの待ち合わせ：一つ手前の収録駅の時刻から推定する
+function originWaits(stId, tr) {
+  if (!WAIT_ST.some(k => stId.startsWith(k + "-")) || stId === "kamata-air" || stId === "kawasaki-daishi") return [];
+  const [key, dir] = stId.split("-");
+  const idx = LINE.findIndex(s => s.key === key);
+  const prev = LINE[dir === "up" ? idx - 1 : idx + 1];
+  if (!prev) return [];
+  const prevSid = prev.key + "-" + dir;
+  const a = invPair(prevSid, stId).get(tr);
+  if (!a) return [];
+  const times = new Map([[prevSid, a.min]]);
+  const pp = LINE[dir === "up" ? idx - 2 : idx + 2];
+  if (pp) { const z = invPair(pp.key + "-" + dir, prevSid).get(a); if (z) times.set(pp.key + "-" + dir, z.min); }
+  return findWaits(prevSid, a, stId, tr, times);
+  return [];
+}
 function matchAhead(stId, tr) {
   const found = [];
   let curSid = stId, cur = tr;
+  const times = new Map([[stId, tr.min]]);
   for (const { sid, s } of trainRoute(stId, tr)) {
     const ds = STATIONS.find(x => x.id === sid);
     const data = ds && dataFor(ds).d;
@@ -1428,7 +1665,8 @@ function matchAhead(stId, tr) {
     if (!data.trains.some(b => grpKey(sid, b) === k)) continue; // この種別はこの駅に停まらない
     const hit = pairTable(curSid, sid).get(cur);
     if (!hit) break;                                             // 対応が取れなければ、そこで打ち切る
-    found.push({ s, min: hit.min, pf: hit.pf });
+    found.push({ s, min: hit.min, pf: hit.pf, waits: findWaits(curSid, cur, sid, hit, times) });
+    times.set(sid, hit.min);
     curSid = sid; cur = hit;
   }
   return found;
@@ -1442,8 +1680,15 @@ function buildTrainPop(tr) {
   const known = new Map(ahead.map(a => [a.s.ja, a]));
   const pfTxt = pf => pf ? `<span class="tp-pf">${en ? "Track " + pf : pf + "番線"}</span>` : "";
   const timeTxt = m => `<span class="tp-t">${fmt(m)}<small>${en ? "dep" : "発"}</small></span>`;
+  const waitTxt = (k, here) => {
+    if (!k || !k.waits || !k.waits.length) return "";
+    const names = k.waits.map(w => en
+      ? `${TYPES[w.t].en} for ${DEST[w.d][1]}${w.pass ? " (passing)" : ""}`
+      : `${TYPES[w.t].ja} ${DEST[w.d][0]}行${w.pass ? "（通過）" : ""}`);
+    return `<span class="tp-wait">${esc(en ? (here ? "Departs after " : "Waits for ") + names.join(", ") : names.join("、") + (here ? "を待ち合わせてから発車" : "を待ち合わせ"))}</span>`;
+  };
   const rows = [];
-  rows.push(`<li class="tp-known tp-origin"><span>${esc(en ? origin.en : origin.ja)}${pfTxt(tr.pf)}</span>${timeTxt(tr.min)}</li>`);
+  rows.push(`<li class="tp-known tp-origin"><span>${esc(en ? origin.en : origin.ja)}${pfTxt(tr.pf)}</span>${timeTxt(tr.min)}${waitTxt({ waits: originWaits(st.id, tr) }, true)}</li>`);
 
   const termJa = de[0], termEn = de[1];
   const termList = termJa === "羽田空港" ? "羽田空港第1・第2ターミナル" : termJa;
@@ -1457,7 +1702,7 @@ function buildTrainPop(tr) {
       const k = known.get(name);
       const end = name === termList;
       rows.push(k
-        ? `<li class="tp-known${end ? " tp-end" : ""}"><span>${esc(name)}${pfTxt(k.pf)}</span>${timeTxt(k.min)}</li>`
+        ? `<li class="tp-known${end ? " tp-end" : ""}"><span>${esc(name)}${pfTxt(k.pf)}</span>${timeTxt(k.min)}${waitTxt(k)}</li>`
         : `<li class="${end ? "tp-end" : ""}"><span>${esc(name)}</span>${end ? `<span class="tp-gap">終点</span>` : ""}</li>`);
     }
     if (!list.includes(termList)) {
@@ -1466,15 +1711,15 @@ function buildTrainPop(tr) {
       rows.push(`<li class="tp-end"><span>${esc(termJa)}</span><span class="tp-gap">終点</span></li>`);
     }
   } else {
-    for (const a of ahead) rows.push(`<li class="tp-known"><span>${esc(en ? a.s.en : a.s.ja)}${pfTxt(a.pf)}</span>${timeTxt(a.min)}</li>`);
+    for (const a of ahead) rows.push(`<li class="tp-known"><span>${esc(en ? a.s.en : a.s.ja)}${pfTxt(a.pf)}</span>${timeTxt(a.min)}${waitTxt(a)}</li>`);
     const termShown = ahead.some(a => a.s.ja === termJa);
     if (!termShown) rows.push(`<li class="tp-end"><span>${esc(en ? termEn : termJa)}</span><span class="tp-gap">${en ? "Terminal" : "終点"}</span></li>`);
     if (!en && stopsTxt && !/^次は終点/.test(stopsTxt)) note = stopsTxt;
   }
   const delayLine = delay > 0 ? `<div class="tp-delay">${en ? `Running approx. ${delay} min late` : `約${delay}分遅れ（時刻は予定）`}</div>` : "";
   const foot = en
-    ? "Times are scheduled departures at each station (public timetables list departures only)."
-    : "時刻は各駅の発車時刻です（公開時刻表に到着時刻はありません）。時刻は収録している駅のみ表示します。";
+    ? "Times are scheduled departures at each station (public timetables list departures only). Waits are estimated from the timetables."
+    : "時刻は各駅の発車時刻です（公開時刻表に到着時刻はありません）。時刻は収録している駅のみ表示します。待ち合わせは時刻表からの推定です。";
   return `<button class="tp-x" type="button" aria-label="${en ? "Close" : "閉じる"}">×</button>
     <div class="tp-head"><span class="tp-type ${ty.cls}">${esc(en ? ty.en : ty.ja)}</span><span class="tp-dest">${esc(en ? termEn : termJa + "行")}</span></div>
     ${delayLine}<ul class="tp-list">${rows.join("")}</ul>
@@ -1549,8 +1794,8 @@ function render() {
   if (nowMin < 180) nowMin += 1440;
   const en = mode === "en" || (mode === "auto" && showEn);
   const order = en ? ["Next", "2nd", "3rd"] : ["先発", "次発", "次々発"];
-  const { d: dd, want } = dataFor(st);
-  const trains = dd.trains;
+  const { want } = dataFor(st);
+  const trains = boardTrainsFor(st);
   const dl = document.getElementById("dayLabel");
   const dlText = DAYNAME[want][en ? 1 : 0];
   if (dl.textContent !== dlText) dl.textContent = dlText;
@@ -1577,6 +1822,8 @@ function render() {
       const tr = next[i];
       if (!tr) return { order: "", type: "", tcls: "", time: "", dest: "", note: "" };
       const ty = TYPES[tr.t], de = DEST[tr.d];
+      if (tr.pass) return { order: order[i], type: en ? ty.en : ty.ja, tcls: ty.cls, time: en ? "Pass" : "通過", pass: true,
+                            dest: en ? de[1] : de[0], note: en ? "This train does not stop at this station." : "この列車は当駅を通過します" };
       const parts = [];
       if (delay > 0) parts.push(en ? `Delayed approx. ${delay} min` : `約${delay}分遅れ`);
       if (tr.pf) parts.push(en ? `Track ${tr.pf}` : `${tr.pf}番線から発車`);
@@ -1592,16 +1839,18 @@ function render() {
   const animate = lastCtx === ctxKey && lastTrains !== null && lastTrains !== trainKey;
   lastCtx = ctxKey; lastTrains = trainKey;
   updateBoard(specs, en, animate);
-  boardTrains = next.slice(0, 3);
+  boardTrains = next.slice(0, 3).map(t => t.pass ? null : t);
   syncTrainPop();
   if (next.length === 0) {
-    const f = trains[0];
+    const f = trains.find(t => !t.pass);
     setTicker(en ? `The first train departs at ${fmt(f.min)}.` : `始発は ${fmt(f.min)} 発 ${TYPES[f.t].ja} ${DEST[f.d][0]}行きです。`);
     return;
   }
-  const f = next[0];
+  const f = next.find(t => !t.pass) || trains.find(t => !t.pass);
+  const passMsg = next[0].pass && (next[0].min + delay) * 60 - nowSec < 180
+    ? (en ? "A train is passing through. Please stand behind the yellow line. " : "まもなく電車が通過します。黄色い線の内側までお下がりください。") : "";
   const delayMsg = delay > 0 ? (en ? `Trains are running approximately ${delay} minutes behind schedule. ` : `ただいま列車は約${delay}分遅れて運転しています。`) : "";
-  setTicker(delayMsg + (en
+  setTicker(passMsg + delayMsg + (en
     ? `The next train is the ${TYPES[f.t].en} bound for ${DEST[f.d][1]}${f.via ? " via Narita Sky Access Line" : ""}, departing at ${fmt(f.min)}.`
     : `先発の ${TYPES[f.t].ja} ${DEST[f.d][0]}行き${f.via ? "（成田スカイアクセス線経由）" : ""}は、${f.pf ? f.pf + "番線から発車します。" : ""}${st.stops(f)}`));
 }
@@ -1617,6 +1866,7 @@ function selectStation(s) {
 const sb = document.getElementById("stationBtns");
 const groups = new Map();
 STATIONS.forEach(s => {
+  if (s.hidden) return;
   const b = document.createElement("button");
   b.dataset.id = s.id;
   b.onclick = () => selectStation(s);
