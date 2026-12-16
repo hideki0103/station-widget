@@ -82,7 +82,7 @@ body {
 }
 .row {
   display: grid;
-  grid-template-columns: 2.6em 7.6em 1fr 4.2em;
+  grid-template-columns: 7.6em 1fr 4.2em;
   align-items: center; gap: .6em;
   font-size: 30px; line-height: 1.5;
   color: var(--led-white);
@@ -102,7 +102,7 @@ body {
 .row .flap { line-height: inherit; vertical-align: top; }
 .row.en .wide { font-size: 1em; }
 .row .wide { text-overflow: ellipsis; }
-.row .wide { grid-column: 2 / -1; color: var(--led-amber); }
+.row .wide { grid-column: 1 / -1; color: var(--led-amber); }
 .order { font-size: .62em; color: var(--led-amber); }
 .type { text-align: center; }
 .time { color: var(--led-amber); text-align: right; }
@@ -111,7 +111,7 @@ body {
 .cars { color: var(--led-amber); text-align: right; font-size: .8em; }
 .note {
   grid-column: 1 / -1; font-size: .56em; color: var(--led-amber);
-  line-height: 1.2; padding: 0 0 6px 7.2em; margin-top: -.75em;
+  line-height: 1.2; padding: 0 0 6px 0; margin-top: -.75em;
 }
 .note.empty { visibility: hidden; } /* 注記がなくても行の高さを確保し、どの駅でも発車標の高さをそろえる */
 .t-apk { color: var(--led-orange); }
@@ -1331,7 +1331,7 @@ function updateCaption() {
 
 // ===== パタパタ（反転フラップ）表示 =====
 const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const CELLS = ["order", "type", "dest", "time", "note"];
+const CELLS = ["type", "dest", "time", "note"];
 const DEPART_SEC = 30; // 時刻表の分の何秒後に発車したとみなすか（0〜59）
 const boardRows = [];
 let lastCtx = null, lastTrains = null;
@@ -1851,8 +1851,8 @@ function render() {
     ? (en ? "A train is passing through. Please stand behind the yellow line. " : "まもなく電車が通過します。黄色い線の内側までお下がりください。") : "";
   const delayMsg = delay > 0 ? (en ? `Trains are running approximately ${delay} minutes behind schedule. ` : `ただいま列車は約${delay}分遅れて運転しています。`) : "";
   setTicker(passMsg + delayMsg + (en
-    ? `The next train is the ${TYPES[f.t].en} bound for ${DEST[f.d][1]}${f.via ? " via Narita Sky Access Line" : ""}, departing at ${fmt(f.min)}.`
-    : `先発の ${TYPES[f.t].ja} ${DEST[f.d][0]}行き${f.via ? "（成田スカイアクセス線経由）" : ""}は、${f.pf ? f.pf + "番線から発車します。" : ""}${st.stops(f)}`));
+    ? `The ${TYPES[f.t].en} bound for ${DEST[f.d][1]}${f.via ? " via Narita Sky Access Line" : ""} departs at ${fmt(f.min)}.`
+    : `${TYPES[f.t].ja} ${DEST[f.d][0]}行き${f.via ? "（成田スカイアクセス線経由）" : ""}は、${f.pf ? f.pf + "番線から発車します。" : ""}${st.stops(f)}`));
 }
 
 function selectStation(s) {
